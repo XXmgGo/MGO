@@ -1,4 +1,5 @@
 import type { App, TFile } from 'obsidian';
+import { isRecord } from '../data/constants';
 
 /**
  * 通过笔记 frontmatter 里的 `UUID` 找文件。
@@ -14,7 +15,8 @@ const caches = new WeakMap<App, UuidCache>();
 
 function uuidOf(app: App, file: TFile): string {
     const cache = app.metadataCache?.getFileCache?.(file);
-    const frontmatter = cache?.frontmatter as Record<string, unknown> | undefined;
+    const rawFrontmatter: unknown = cache?.frontmatter;
+    const frontmatter = isRecord(rawFrontmatter) ? rawFrontmatter : undefined;
     const raw = frontmatter?.UUID ?? frontmatter?.uuid;
     return typeof raw === 'string' ? raw.trim().toLowerCase() : '';
 }

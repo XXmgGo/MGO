@@ -210,10 +210,10 @@ export function parseReadingQuestions(lines: readonly string[]): ReadingQuestion
         });
 }
 
-/** 复习界面用的纯文本版小问：`18　1 a　2 b …`。 */
+/** 复习界面用的纯文本版小问：题号与选项之间用全角空格分隔。 */
 export function formatReadingQuestions(lines: readonly string[]): string {
     return parseReadingQuestions(lines)
-        .map((q) => `${q.no}　${q.options.map((option, index) => `${index + 1} ${option}`).join('　')}`)
+        .map((q) => `${q.no}\u3000${q.options.map((option, index) => `${index + 1} ${option}`).join('\u3000')}`)
         .join('\n');
 }
 
