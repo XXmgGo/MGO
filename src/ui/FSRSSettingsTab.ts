@@ -57,7 +57,7 @@ export class FSRSSettingsTab extends PluginSettingTab {
 
         new Setting(containerEl)
             .setName('每日新卡上限')
-            .setDesc('每个牌组每天引入新卡的默认数量上限。你可以在单个笔记的 frontmatter 中覆盖此设置（例如 newCardsPerDay: 15）。')
+            .setDesc('每天从可用的新卡里随机抽这么多张进入复习，其余排队等以后几天。你可以在单个笔记的 frontmatter 中覆盖此设置（例如 newCardsPerDay: 15）。')
             .addText((text) => text
                 .setValue(this.plugin.settings.newCardsPerDay.toString())
                 .onChange(async (value) => {

@@ -835,12 +835,48 @@ export class DataManager {
      * 父子牌组的范围互相重叠，必须先按卡片 id 去重，每日上限也只扣一次，
      * 否则同一张卡会按「经过几个牌组」重复进入队列。
      */
+    /** 新卡队列概况：今天能入队几张、还有多少在排队（明天以后抽）。 */
+    getNewQueueStats(): { today: number; queued: number } {
+        const ids = new Set<string>();
+        for (const deck of this.decks.values()) {
+            for (const id of this.deckScopeIds(deck)) ids.add(id);
+        }
+        const isNew = (card: Card) => !card.fsrsData || card.fsrsData.state === State.New;
+        let totalNew = 0;
+        for (const id of ids) {
+            const card = this.cards.get(id);
+            if (card && isNew(card)) totalNew++;
+        }
+        const today = this.composeQueue(ids).filter(isNew).length;
+        return { today, queued: Math.max(0, totalNew - today) };
+    }
+
     getAllDecksQueue(): Card[] {
         const ids = new Set<string>();
         for (const deck of this.decks.values()) {
             for (const id of this.deckScopeIds(deck)) ids.add(id);
         }
         return this.composeQueue(ids);
+    }
+
+    /**
+     * 新卡每天随机入队：同一天、同一范围洗出的顺序固定，抽中的那几张整天不变；
+     * 换一天重新洗，前些天没抽中的卡也有机会排到前面。
+     */
+    private dailyShuffle(items: readonly Card[], scopeKey: string): Card[] {
+        const now = new Date();
+        const seedText = `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}::${scopeKey}`;
+        let seed = parseInt(cyrb53hex(seedText).slice(0, 8), 16) >>> 0;
+        const random = () => {
+            seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+            return seed / 4294967296;
+        };
+        const arr = items.slice();
+        for (let i = arr.length - 1; i > 0; i--) {
+            const j = Math.floor(random() * (i + 1));
+            [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
     }
 
     private composeQueue(scopeIds: Set<string>, settings?: DeckSettings): Card[] {
@@ -864,9 +900,10 @@ export class DataManager {
         )
             .sort((a, b) => a.fsrsData!.due.getTime() - b.fsrsData!.due.getTime());
 
-        const newCards = allCards.filter(c =>
+        const scopeKey = Array.from(scopeIds).sort().join('|');
+        const newCards = this.dailyShuffle(allCards.filter(c =>
             !c.fsrsData || c.fsrsData.state === State.New
-        );
+        ), scopeKey);
 
         const deckMaxReviews = settings?.reviewsPerDay ?? this.plugin.settings.reviewsPerDay;
         const deckMaxNew = settings?.newCardsPerDay ?? this.plugin.settings.newCardsPerDay;

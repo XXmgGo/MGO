@@ -346,6 +346,24 @@ describe('DataManager parses code fence cards', () => {
         expect(queue.map(c => c.front).sort()).toEqual(['A 正面', 'B 正面']);
     });
 
+    it('picks new cards at random for the day and keeps the pick stable', async () => {
+        const fences = Array.from({ length: 6 }, (_, i) => '```mgo\n正面' + (i + 1) + '\n---\n背面' + (i + 1) + '\n```').join('\n');
+        const plugin = createPlugin('# 牌组\n\n' + fences);
+        (plugin as unknown as { settings: { newCardsPerDay: number } }).settings.newCardsPerDay = 3;
+        const dm = new DataManager(plugin as never);
+        await dm.buildIndex();
+        const deckId = dm.getDecks()[0].id;
+
+        const first = dm.getReviewQueue(deckId).map((c) => c.front);
+        const second = dm.getReviewQueue(deckId).map((c) => c.front);
+        expect(first).toHaveLength(3);
+        expect(second).toEqual(first);
+
+        const stats = dm.getNewQueueStats();
+        expect(stats.today).toBe(3);
+        expect(stats.queued).toBe(3);
+    });
+
     it('uses explicit ids for cloze cards too', async () => {
         const md = '# 牌组\n\n```mgo\n---\nid: fsrs-cl-1\n---\nThe ==c1::sky== is blue.\n```\n';
         const dm = new DataManager(createPlugin(md) as never);

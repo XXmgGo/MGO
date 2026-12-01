@@ -166,6 +166,16 @@ export class DashboardView extends ItemView {
         createStatPill('clock', globalStats.due.toString(), '到期', 'due');
         createStatPill('sparkles', globalStats.new.toString(), '新卡', 'new');
 
+        const queueStats = this.plugin.dataManager.getNewQueueStats();
+        if (queueStats.queued > 0) {
+            const pill = statsEl.createDiv({ cls: 'fsrs-stat-pill fsrs-stat-pill-neutral' });
+            pill.setAttribute('title', `今天先抽 ${queueStats.today} 张进复习，其余排队等以后几天`);
+            const iconEl = pill.createDiv();
+            setIcon(iconEl, 'hourglass');
+            pill.createSpan({ text: queueStats.queued.toString(), cls: 'fsrs-stat-pill-value' });
+            pill.createSpan({ text: '排队' });
+        }
+
         // Gamification widget
         const gamification = this.plugin.dataManager.getGamificationStats();
         const gamificationEl = headerEl.createDiv({ cls: 'fsrs-gamification' });
