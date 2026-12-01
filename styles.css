@@ -2043,6 +2043,17 @@
     margin-top: var(--size-4-4);
 }
 
+.fsrs-optimizer-actions .setting-item {
+    border-top: none;
+    padding-top: 0;
+    padding-bottom: 0;
+}
+
+.fsrs-optimizer-actions .setting-item-control {
+    justify-content: flex-end;
+    gap: var(--size-4-2);
+}
+
 /* ── Swipe gestures ── */
 
 .fsrs-review-card {

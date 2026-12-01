@@ -4,6 +4,9 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Fixed
+- **FSRS 优化器按钮重复：** when the optimizer finished, the original 开始优化/取消 row stayed on screen next to the new 应用权重/放弃 row, and every re-run appended yet another row. The action row is now rebuilt in place — 开始优化/取消 turns into 应用权重/放弃 once results are ready — and the modal scrolls to the results automatically.
+
 ### Added
 - **Code fence card syntax:** Cards are now written as ` ```mgo ` code blocks, with a standalone `---` line separating the front from the back (both sides accept multiple lines). `mgo-reverse` and `mgo-typein` variants cover reversed and type-in cards. Rendering goes through Obsidian's native code-block processor, so line breaks inside cards display correctly in both reading view and live preview.
 - **Card attributes:** an optional metadata header at the top of an `mgo` block (a `---` pair, frontmatter style). `id` gives the card a stable identity so edits keep review history; `title` names the card in the dashboard's expandable card list; `options` supplies clickable choices or a shared multi-input word bank, and `hint` is reserved for hint features. Attributes are not rendered as raw metadata in the note. Unknown keys are preserved.
