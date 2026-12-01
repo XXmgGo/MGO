@@ -52,7 +52,6 @@ export class ReviewView extends ItemView {
     private readingPicks: (number | null)[] = [];
     private quizAnswered = false;
     private quizCorrect = false;
-    private quizSkipped = false;
     private reviewShell: HTMLElement | null = null;
     private topbarEl: HTMLElement | null = null;
     private visibleCounter: HTMLElement | null = null;
@@ -539,14 +538,10 @@ export class ReviewView extends ItemView {
             { text: '简单', rating: Rating.Easy, cls: 'fsrs-rating-easy' },
         ];
 
-        const suggested = this.quizAnswered && !this.quizSkipped
-            ? (this.quizCorrect ? Rating.Good : Rating.Again)
-            : null;
         for (const { text, rating, cls } of ratings) {
             const btn = new ButtonComponent(this.controlsContainer)
                 .onClick(() => this.handleRating(rating));
             btn.buttonEl.addClass(cls);
-            if (rating === suggested) btn.buttonEl.addClass('fsrs-rating-suggested');
             btn.buttonEl.createSpan({ text, cls: 'fsrs-rating-text' });
             btn.buttonEl.createEl('small', { text: intervals[rating], cls: 'fsrs-interval-hint' });
         }
@@ -711,7 +706,6 @@ export class ReviewView extends ItemView {
         this.readingPicks = [];
         this.quizAnswered = false;
         this.quizCorrect = false;
-        this.quizSkipped = false;
         this.quizContainer.empty();
         this.quizContainer.hide();
     }
@@ -796,7 +790,6 @@ export class ReviewView extends ItemView {
     private answerReading(skipped: boolean): void {
         if (this.state !== 'question' || this.quizAnswered) return;
         this.quizAnswered = true;
-        this.quizSkipped = skipped;
         let correct = 0;
         this.readingGroups.forEach((group, gi) => {
             const pick = this.readingPicks[gi];
@@ -825,7 +818,6 @@ export class ReviewView extends ItemView {
         if (this.state !== 'question' || this.quizCorrectIndex < 0 || this.quizAnswered) return;
         const skipped = index < 0;
         this.quizAnswered = true;
-        this.quizSkipped = skipped;
         this.quizCorrect = !skipped && index === this.quizCorrectIndex;
 
         Array.from(this.quizContainer.querySelectorAll('.fsrs-quiz-option')).forEach((el, i) => {

@@ -8,6 +8,7 @@ All notable changes to this project will be documented in this file.
 - **FSRS 优化器按钮重复：** when the optimizer finished, the original 开始优化/取消 row stayed on screen next to the new 应用权重/放弃 row, and every re-run appended yet another row. The action row is now rebuilt in place — 开始优化/取消 turns into 应用权重/放弃 once results are ready — and the modal scrolls to the results automatically.
 
 ### Changed
+- **不再预选评分档：** after answering a quiz (or any card) none of 重来/困难/良好/简单 carries an outline anymore — the rating buttons look identical until you choose one, so a correct or wrong pick no longer reads as if a rating were already made.
 - **选择题键位改成 Q W E R：** in the review view the letter badges now read `Q W E R T Y U I O P` for the first ten options, and those keys pick the option. The mapping is positional, so notes written with `answer: B` or plain option text keep working. `Q/W/E/R…` takes priority over the `E` (open source) and `R` (refresh) shortcuts until the card is answered; afterwards both work as before.
 
 ### Added
@@ -16,10 +17,10 @@ All notable changes to this project will be documented in this file.
 - **Refresh the current card (R):** a refresh button in the review top bar and the `R` shortcut re-read the card's note and replace the queued card with the edited version, so content changes show up without leaving the session.
 - **Adding an `id` later keeps progress:** when a card that was tracked by its content hash gains an `id`, the first index adopts the old card state and review log instead of starting from zero. Retro-fitting ids across an existing deck is lossless.
 - **Explicit card types:** an optional `type` attribute (`single-choice`, `input`, `basic`, plus the aliases `quiz` / `mc` / `blank` / `fill` / `typein`) states what a card is instead of relying on inference. A type its data cannot satisfy falls back to a normal card. `input` cards also type in the review view, checking against `answer` before revealing the back.
-- **Multiple-choice cards:** a card with `options` and `answer` becomes a clickable quiz in the review view. Picking an option grades it immediately, reveals the back and suggests Again (wrong) or Good (right); the rating itself stays manual. `answer` accepts a 1-based index, a letter A–J or the option text; in the review view `Q`–`P` pick the first ten options by position. In the note the same card is interactive — click an option to grade it, reveal the answer and reset with "Redo", with no counters or stats. A card with `answer` but no options gets a typed-answer box with a "Check" button; `reveal: true` still gives basic cards a plain collapsed answer. Note answers are practice only and do not affect FSRS.
+- **Multiple-choice cards:** a card with `options` and `answer` becomes a clickable quiz in the review view. Picking an option grades it immediately, reveals the back and leaves the FSRS rating to you. `answer` accepts a 1-based index, a letter A–J or the option text; in the review view `Q`–`P` pick the first ten options by position. In the note the same card is interactive — click an option to grade it, reveal the answer and reset with "Redo", with no counters or stats. A card with `answer` but no options gets a typed-answer box with a "Check" button; `reveal: true` still gives basic cards a plain collapsed answer. Note answers are practice only and do not affect FSRS.
 
 ### Added
-- **阅读理解大题在复习界面可直接点选：** each sub-question renders as its own option group; picking one option per group grades the whole card (答对 x / n), highlights wrong picks and still suggests the rating. The deck card keeps the passage on the front and the explanations on the back.
+- **阅读理解大题在复习界面可直接点选：** each sub-question renders as its own option group; picking one option per group grades the whole card (答对 x / n) and highlights wrong picks. The deck card keeps the passage on the front and the explanations on the back.
 ### Added
 - **跳过当前卡（跳过按钮）：** the review footer gains a 跳过 button that moves the current card to the end of this session's queue without rating it; it comes back later in the same session. The last remaining card refuses to skip with a notice.
 ### Added

@@ -406,11 +406,11 @@ describe('ReviewView (tab)', () => {
         expect(options[0].classList.contains('is-wrong')).toBe(true);
         expect(options[1].classList.contains('is-correct')).toBe(true);
         expect(view.contentEl.querySelector('.fsrs-quiz-feedback')!.textContent).toContain('回答错误');
-        expect(view.contentEl.querySelector('.fsrs-rating-again')!.classList.contains('fsrs-rating-suggested')).toBe(true);
+        expect(view.contentEl.querySelectorAll('.fsrs-rating-suggested')).toHaveLength(0);
         expect((view.contentEl.querySelector('.fsrs-card-answer') as HTMLElement).style.display).not.toBe('none');
     });
 
-    it('suggests Good for a correct pick and supports QWER keys', async () => {
+    it('grades a correct pick and supports QWER keys without suggesting a rating', async () => {
         const card: Card = {
             id: 'quiz-2', deckId: 'deck-1', filePath: 'quiz.md', type: 'basic', originalText: '...',
             front: '問題', back: '増える',
@@ -426,7 +426,7 @@ describe('ReviewView (tab)', () => {
         const options = Array.from(view.contentEl.querySelectorAll('.fsrs-quiz-option')) as HTMLElement[];
         expect(options[1].classList.contains('is-correct')).toBe(true);
         expect(view.contentEl.querySelector('.fsrs-quiz-feedback')!.textContent).toContain('回答正确');
-        expect(view.contentEl.querySelector('.fsrs-rating-good')!.classList.contains('fsrs-rating-suggested')).toBe(true);
+        expect(view.contentEl.querySelectorAll('.fsrs-rating-suggested')).toHaveLength(0);
     });
 
     it('lets QWER pick options ahead of the E/R global shortcuts', async () => {
@@ -457,7 +457,7 @@ describe('ReviewView (tab)', () => {
         const options = Array.from(view.contentEl.querySelectorAll('.fsrs-quiz-option')) as HTMLElement[];
         expect(options[1].classList.contains('is-correct')).toBe(true);
         expect(view.contentEl.querySelector('.fsrs-quiz-feedback')!.textContent).toContain('已显示答案');
-        expect(view.contentEl.querySelector('.fsrs-rating-good')!.classList.contains('fsrs-rating-suggested')).toBe(false);
+        expect(view.contentEl.querySelectorAll('.fsrs-rating-suggested')).toHaveLength(0);
     });
 
     it('keeps standard cards showing front and answer together', async () => {
