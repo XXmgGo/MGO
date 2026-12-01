@@ -164,9 +164,15 @@ export class DashboardView extends ItemView {
 
         createStatPill('layers', globalStats.total.toString(), '总数', 'neutral');
         createStatPill('clock', globalStats.due.toString(), '到期', 'due');
-        createStatPill('sparkles', globalStats.new.toString(), '新卡', 'new');
 
         const queueStats = this.plugin.dataManager.getNewQueueStats();
+        const todayPill = statsEl.createDiv({ cls: 'fsrs-stat-pill fsrs-stat-pill-new' });
+        todayPill.setAttribute('title', `新卡总数 ${globalStats.new} 张，今天抽 ${queueStats.today} 张进复习，其余排队`);
+        const todayIcon = todayPill.createDiv();
+        setIcon(todayIcon, 'sparkles');
+        todayPill.createSpan({ text: queueStats.today.toString(), cls: 'fsrs-stat-pill-value' });
+        todayPill.createSpan({ text: '今日新卡' });
+
         if (queueStats.queued > 0) {
             const pill = statsEl.createDiv({ cls: 'fsrs-stat-pill fsrs-stat-pill-neutral' });
             pill.setAttribute('title', `今天先抽 ${queueStats.today} 张进复习，其余排队等以后几天`);
