@@ -13,6 +13,13 @@ const SWIPE_THRESHOLD = 60;
 const LEARN_AHEAD_MS = 30 * 60 * 1000;
 const REQUEUE_GAP = 4;
 
+/** 复习时选项的键位：Q W E R T Y U I O P 依次对应第 1〜10 个选项。 */
+const QUIZ_KEYS = 'QWERTYUIOP';
+
+function quizKeyLabel(index: number): string {
+    return QUIZ_KEYS[index] ?? String(index + 1);
+}
+
 export class ReviewView extends ItemView {
     private plugin: FSRSFlashcardsPlugin;
     private queue: Card[] = [];
@@ -729,10 +736,10 @@ export class ReviewView extends ItemView {
 
         const list = this.quizContainer.createDiv({ cls: 'fsrs-quiz-options' });
         options.forEach((option, index) => {
-            const letter = String.fromCharCode(65 + index);
+            const letter = quizKeyLabel(index);
             const row = list.createDiv({
                 cls: 'fsrs-quiz-option',
-                attr: { role: 'button', tabindex: '0', 'aria-label': `选项 ${letter}` },
+                attr: { role: 'button', tabindex: '0', 'aria-label': `选项 ${index + 1}（按键 ${letter}）` },
             });
             row.createSpan({ cls: 'fsrs-quiz-key', text: letter });
             row.createSpan({ cls: 'fsrs-quiz-text', text: option });
@@ -830,13 +837,13 @@ export class ReviewView extends ItemView {
 
         const feedback = this.quizContainer.createDiv({ cls: 'fsrs-quiz-feedback' });
         if (skipped) {
-            feedback.setText(`已显示答案：${String.fromCharCode(65 + this.quizCorrectIndex)}`);
+            feedback.setText(`已显示答案：${quizKeyLabel(this.quizCorrectIndex)}`);
             feedback.addClass('is-skipped');
         } else if (this.quizCorrect) {
             feedback.setText('回答正确');
             feedback.addClass('is-correct');
         } else {
-            feedback.setText(`回答错误，正确答案：${String.fromCharCode(65 + this.quizCorrectIndex)}`);
+            feedback.setText(`回答错误，正确答案：${quizKeyLabel(this.quizCorrectIndex)}`);
             feedback.addClass('is-wrong');
         }
         this.revealAnswer();
@@ -971,6 +978,16 @@ export class ReviewView extends ItemView {
 
         const typing = evt.target instanceof HTMLInputElement || evt.target instanceof HTMLTextAreaElement;
         if (typing) return;
+        // 选项键位优先于 E（查看源码）/ R（刷新）等全局快捷键：作答前 Q W E R … 直接选选项。
+        if (this.state === 'question' && this.quizCorrectIndex >= 0 && !this.quizAnswered
+            && !evt.ctrlKey && !evt.metaKey && !evt.altKey) {
+            const index = evt.key.length === 1 ? QUIZ_KEYS.indexOf(evt.key.toUpperCase()) : -1;
+            if (index >= 0 && index < this.quizOptions.length) {
+                evt.preventDefault();
+                this.answerQuiz(index);
+                return;
+            }
+        }
         if (evt.key.toLowerCase() === 'e' && !evt.shiftKey && !evt.altKey && !evt.ctrlKey && !evt.metaKey) {
             evt.preventDefault();
             void this.openCardSource();
@@ -995,15 +1012,6 @@ export class ReviewView extends ItemView {
         }
 
         if (this.state === 'question') {
-            if (this.quizCorrectIndex >= 0 && !this.quizAnswered) {
-                const letter = evt.key.length === 1 ? evt.key.toUpperCase() : '';
-                const index = /^[A-J]$/.test(letter) ? letter.charCodeAt(0) - 65 : -1;
-                if (index >= 0 && index < this.quizOptions.length) {
-                    evt.preventDefault();
-                    this.answerQuiz(index);
-                    return;
-                }
-            }
             if (evt.key === ' ' || evt.key === 'Enter') {
                 evt.preventDefault();
                 this.showAnswer();

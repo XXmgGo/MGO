@@ -410,21 +410,39 @@ describe('ReviewView (tab)', () => {
         expect((view.contentEl.querySelector('.fsrs-card-answer') as HTMLElement).style.display).not.toBe('none');
     });
 
-    it('suggests Good for a correct pick and supports number keys', async () => {
+    it('suggests Good for a correct pick and supports QWER keys', async () => {
         const card: Card = {
             id: 'quiz-2', deckId: 'deck-1', filePath: 'quiz.md', type: 'basic', originalText: '...',
             front: '問題', back: '増える',
             options: ['増え', '増える', '増やす', '増やし'], answer: 'B',
         };
         const { view } = await openView([card]);
+        const badges = Array.from(view.contentEl.querySelectorAll('.fsrs-quiz-key')).map((el) => el.textContent);
+        expect(badges).toEqual(['Q', 'W', 'E', 'R']);
         (view as unknown as { handleKeyPress(evt: KeyboardEvent): void })
-            .handleKeyPress(new KeyboardEvent('keydown', { key: 'b' }));
+            .handleKeyPress(new KeyboardEvent('keydown', { key: 'w' }));
         await new Promise((r) => setTimeout(r, 0));
 
         const options = Array.from(view.contentEl.querySelectorAll('.fsrs-quiz-option')) as HTMLElement[];
         expect(options[1].classList.contains('is-correct')).toBe(true);
         expect(view.contentEl.querySelector('.fsrs-quiz-feedback')!.textContent).toContain('回答正确');
         expect(view.contentEl.querySelector('.fsrs-rating-good')!.classList.contains('fsrs-rating-suggested')).toBe(true);
+    });
+
+    it('lets QWER pick options ahead of the E/R global shortcuts', async () => {
+        const card: Card = {
+            id: 'quiz-4', deckId: 'deck-1', filePath: 'quiz.md', type: 'basic', originalText: '...',
+            front: '問題', back: '増える',
+            options: ['増え', '増える', '増やす', '増やし'], answer: 'B',
+        };
+        const { view } = await openView([card]);
+        (view as unknown as { handleKeyPress(evt: KeyboardEvent): void })
+            .handleKeyPress(new KeyboardEvent('keydown', { key: 'e' }));
+        await new Promise((r) => setTimeout(r, 0));
+
+        const options = Array.from(view.contentEl.querySelectorAll('.fsrs-quiz-option')) as HTMLElement[];
+        expect(options[2].classList.contains('is-wrong')).toBe(true);
+        expect(view.contentEl.querySelector('.fsrs-quiz-feedback')!.textContent).toContain('回答错误');
     });
 
     it('reveals the correct option when the answer is skipped', async () => {
