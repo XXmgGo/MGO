@@ -729,11 +729,12 @@ export class ReviewView extends ItemView {
 
         const list = this.quizContainer.createDiv({ cls: 'fsrs-quiz-options' });
         options.forEach((option, index) => {
+            const letter = String.fromCharCode(65 + index);
             const row = list.createDiv({
                 cls: 'fsrs-quiz-option',
-                attr: { role: 'button', tabindex: '0', 'aria-label': `选项 ${index + 1}` },
+                attr: { role: 'button', tabindex: '0', 'aria-label': `选项 ${letter}` },
             });
-            row.createSpan({ cls: 'fsrs-quiz-key', text: String(index + 1) });
+            row.createSpan({ cls: 'fsrs-quiz-key', text: letter });
             row.createSpan({ cls: 'fsrs-quiz-text', text: option });
             row.addEventListener('click', () => this.answerQuiz(index));
             row.addEventListener('keydown', (evt: KeyboardEvent) => {
@@ -829,13 +830,13 @@ export class ReviewView extends ItemView {
 
         const feedback = this.quizContainer.createDiv({ cls: 'fsrs-quiz-feedback' });
         if (skipped) {
-            feedback.setText(`已显示答案：${this.quizCorrectIndex + 1}`);
+            feedback.setText(`已显示答案：${String.fromCharCode(65 + this.quizCorrectIndex)}`);
             feedback.addClass('is-skipped');
         } else if (this.quizCorrect) {
             feedback.setText('回答正确');
             feedback.addClass('is-correct');
         } else {
-            feedback.setText(`回答错误，正确答案：${this.quizCorrectIndex + 1}`);
+            feedback.setText(`回答错误，正确答案：${String.fromCharCode(65 + this.quizCorrectIndex)}`);
             feedback.addClass('is-wrong');
         }
         this.revealAnswer();
@@ -995,10 +996,11 @@ export class ReviewView extends ItemView {
 
         if (this.state === 'question') {
             if (this.quizCorrectIndex >= 0 && !this.quizAnswered) {
-                const digit = evt.key === '0' ? 10 : (/^[1-9]$/.test(evt.key) ? Number(evt.key) : 0);
-                if (digit > 0 && digit <= this.quizOptions.length) {
+                const letter = evt.key.length === 1 ? evt.key.toUpperCase() : '';
+                const index = /^[A-J]$/.test(letter) ? letter.charCodeAt(0) - 65 : -1;
+                if (index >= 0 && index < this.quizOptions.length) {
                     evt.preventDefault();
-                    this.answerQuiz(digit - 1);
+                    this.answerQuiz(index);
                     return;
                 }
             }

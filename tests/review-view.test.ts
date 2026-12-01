@@ -418,7 +418,7 @@ describe('ReviewView (tab)', () => {
         };
         const { view } = await openView([card]);
         (view as unknown as { handleKeyPress(evt: KeyboardEvent): void })
-            .handleKeyPress(new KeyboardEvent('keydown', { key: '2' }));
+            .handleKeyPress(new KeyboardEvent('keydown', { key: 'b' }));
         await new Promise((r) => setTimeout(r, 0));
 
         const options = Array.from(view.contentEl.querySelectorAll('.fsrs-quiz-option')) as HTMLElement[];
